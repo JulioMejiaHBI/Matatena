@@ -205,8 +205,8 @@ export default function App() {
           className="glass-panel p-8 rounded-3xl w-full max-w-md relative z-10 neon-border"
         >
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-black neon-text-blue mb-2 tracking-tighter italic">ROBO-KNUCKLES</h1>
-            <p className="text-cyan-500/60 text-xs font-mono uppercase tracking-widest">Neural Combat Protocol v2.5</p>
+            <h1 className="text-4xl font-black neon-text-blue mb-2 tracking-tighter italic">ROBO-DICE</h1>
+            <p className="text-cyan-500/60 text-xs font-mono uppercase tracking-widest">Neural Luck Protocol</p>
           </div>
 
           {!setupMode ? (
@@ -247,7 +247,7 @@ export default function App() {
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-cyan-500/50 font-bold mb-1 block">Pilot 01 Designation</label>
+                  <label className="text-[10px] uppercase tracking-widest text-cyan-500/50 font-bold mb-1 block">User 01 Designation</label>
                   <input 
                     type="text" 
                     value={names.p1}
@@ -258,7 +258,7 @@ export default function App() {
                 </div>
                 {setupMode === 'pvp' && (
                   <div>
-                    <label className="text-[10px] uppercase tracking-widest text-purple-500/50 font-bold mb-1 block">Pilot 02 Designation</label>
+                    <label className="text-[10px] uppercase tracking-widest text-purple-500/50 font-bold mb-1 block">User 02 Designation</label>
                     <input 
                       type="text" 
                       value={names.p2}
@@ -277,8 +277,13 @@ export default function App() {
                   BACK
                 </button>
                 <button 
+                  disabled={!names.p1.trim() || (setupMode === 'pvp' && !names.p2.trim())}
                   onClick={() => initGame(setupMode, names.p1, names.p2)}
-                  className="flex-[2] py-3 rounded-lg bg-cyan-500 text-black font-black hover:bg-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)]"
+                  className={`flex-[2] py-3 rounded-lg font-black transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] ${
+                    (!names.p1.trim() || (setupMode === 'pvp' && !names.p2.trim()))
+                      ? 'bg-white/5 text-white/20 cursor-not-allowed shadow-none'
+                      : 'bg-cyan-500 text-black hover:bg-cyan-400'
+                  }`}
                 >
                   INITIALIZE
                 </button>
@@ -353,7 +358,7 @@ export default function App() {
                   : 'bg-white text-black shadow-lg'
               }`}
             >
-              {gameState.isRolling ? 'SCANNING' : gameState.currentDieValue ? 'DEPLOYING' : 'ROLL DADOS'}
+              {gameState.isRolling ? 'SCANNING' : gameState.currentDieValue ? 'DEPLOYING' : 'ROLL DICE'}
             </motion.button>
           )}
         </div>
@@ -385,13 +390,13 @@ export default function App() {
       {/* Main Arena: Grids */}
       <div className="flex-1 flex flex-col relative z-10 px-8 py-2 overflow-hidden">
         {/* Opponent Grid (Top) */}
-        <div className={`flex-1 flex items-end justify-center pb-4 transition-all duration-700 ${!isP1Turn ? 'scale-100' : 'scale-100'}`}>
+        <div className={`flex-1 flex items-center justify-center pb-4 transition-all duration-700 ${!isP1Turn ? 'scale-100' : 'scale-100'}`}>
           <div className="grid grid-cols-3 gap-4 w-full max-w-lg h-full max-h-[35vh]">
             {gameState.players[1].grid.map((col, colIdx) => (
               <div 
                 key={colIdx} 
                 onClick={() => !isP1Turn && currentPlayer.type === 'human' && placeDie(colIdx)}
-                className={`h-full glass-panel rounded-2xl grid grid-rows-3 p-2 gap-2 transition-all border-2 border-transparent ${!isP1Turn && currentPlayer.type === 'human' && col.length < 3 && gameState.currentDieValue ? 'cursor-pointer hover:bg-red-500/10 border-red-500/40' : ''}`}
+                className={`h-full relative glass-panel rounded-2xl grid grid-rows-3 p-2 gap-2 transition-all border-2 border-transparent ${!isP1Turn && currentPlayer.type === 'human' && col.length < 3 && gameState.currentDieValue ? 'cursor-pointer hover:bg-red-500/10 border-red-500/40' : ''}`}
               >
                 <AnimatePresence mode="popLayout">
                   {[0, 1, 2].map((i) => {
@@ -412,8 +417,8 @@ export default function App() {
                     );
                   })}
                 </AnimatePresence>
-                <div className="absolute -bottom-6 left-0 right-0 text-center">
-                  <span className="text-[10px] font-mono font-bold text-red-500/50">{calculateColumnScore(col)}</span>
+                <div className="absolute -bottom-8 left-0 right-0 text-center">
+                  <span className="text-sm font-mono font-bold text-red-400">{calculateColumnScore(col)}</span>
                 </div>
               </div>
             ))}
@@ -426,19 +431,16 @@ export default function App() {
             <div className={`w-full h-[2px] transition-colors duration-500 ${isP1Turn ? 'bg-cyan-500 shadow-[0_0_20px_rgba(6,182,212,1)]' : 'bg-red-500 shadow-[0_0_20px_rgba(239,68,68,1)]'}`} />
             <div className={`absolute w-4 h-4 rounded-full transition-colors duration-500 ${isP1Turn ? 'bg-cyan-400 shadow-[0_0_25px_rgba(6,182,212,1)]' : 'bg-red-400 shadow-[0_0_25px_rgba(239,68,68,1)]'} animate-ping`} />
           </div>
-          <div className="bg-black px-6 py-1.5 rounded-full border border-white/10 relative z-10 shadow-xl">
-            <span className="text-[10px] font-mono text-white/40 uppercase tracking-[0.6em] font-bold">Neural Link Stable</span>
-          </div>
         </div>
 
         {/* Player Grid (Bottom) */}
-        <div className={`flex-1 flex items-start justify-center pt-4 transition-all duration-700 ${isP1Turn ? 'scale-100' : 'scale-100'}`}>
+        <div className={`flex-1 flex items-center justify-center pt-4 transition-all duration-700 ${isP1Turn ? 'scale-100' : 'scale-100'}`}>
           <div className="grid grid-cols-3 gap-4 w-full max-w-lg h-full max-h-[35vh]">
             {gameState.players[0].grid.map((col, colIdx) => (
               <div 
                 key={colIdx} 
                 onClick={() => isP1Turn && placeDie(colIdx)}
-                className={`h-full glass-panel rounded-2xl grid grid-rows-3 p-2 gap-2 transition-all border-2 border-transparent ${isP1Turn && col.length < 3 && gameState.currentDieValue ? 'cursor-pointer hover:bg-cyan-500/10 border-cyan-500/40' : ''}`}
+                className={`h-full relative glass-panel rounded-2xl grid grid-rows-3 p-2 gap-2 transition-all border-2 border-transparent ${isP1Turn && col.length < 3 && gameState.currentDieValue ? 'cursor-pointer hover:bg-cyan-500/10 border-cyan-500/40' : ''}`}
               >
                 <AnimatePresence mode="popLayout">
                   {[0, 1, 2].map((i) => {
@@ -459,8 +461,8 @@ export default function App() {
                     );
                   })}
                 </AnimatePresence>
-                <div className="absolute -top-6 left-0 right-0 text-center">
-                  <span className="text-[10px] font-mono font-bold text-cyan-500/50">{calculateColumnScore(col)}</span>
+                <div className="absolute -top-8 left-0 right-0 text-center">
+                  <span className="text-sm font-mono font-bold text-cyan-400">{calculateColumnScore(col)}</span>
                 </div>
               </div>
             ))}
@@ -523,30 +525,61 @@ export default function App() {
               </motion.div>
 
               <h2 className="text-6xl font-black mb-4 italic tracking-tighter uppercase">
-                {gameState.winner ? 'Protocol Won' : 'Tie Detected'}
+                {gameState.winner ? (
+                  gameState.winner.type === 'human' ? 'Challenge Won' : 'Challenge Lost'
+                ) : 'Tie Detected'}
               </h2>
-              <p className="text-white/30 font-mono text-sm uppercase tracking-[0.6em] mb-12">Neural Optimization Finalized</p>
+              <p className="text-white/30 font-mono text-sm uppercase tracking-[0.6em] mb-12">Luck Optimization Finalized</p>
               
               {gameState.winner && (
-                <div className="mb-12 p-8 rounded-3xl bg-white/5 border border-white/10">
-                  <p className="text-cyan-400 text-xs font-bold uppercase tracking-[0.3em] mb-4">Dominant Processor</p>
-                  <p className="text-5xl font-black neon-text-blue mb-6">{gameState.winner.name}</p>
-                  <div className="flex justify-center gap-12">
-                    <div className="text-center">
-                      <p className="text-[10px] text-white/20 uppercase mb-1">Final Score</p>
-                      <p className="text-4xl font-mono font-bold">{gameState.winner.score}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[10px] text-white/20 uppercase mb-1">Efficiency</p>
-                      <p className="text-4xl font-mono font-bold">{(gameState.winner.score / (gameState.players[0].score + gameState.players[1].score) * 100).toFixed(1)}%</p>
+                <div className="space-y-6 mb-12">
+                  <div className="p-8 rounded-3xl bg-white/5 border border-white/10">
+                    <p className="text-cyan-400 text-xs font-bold uppercase tracking-[0.3em] mb-4">Dominant User</p>
+                    <p className="text-5xl font-black neon-text-blue mb-6">{gameState.winner.name}</p>
+                    <div className="flex justify-center gap-12">
+                      <div className="text-center">
+                        <p className="text-[10px] text-white/20 uppercase mb-1">Final Score</p>
+                        <p className="text-4xl font-mono font-bold">{gameState.winner.score}</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-[10px] text-white/20 uppercase mb-1">Efficiency</p>
+                        <p className="text-4xl font-mono font-bold">
+                          {gameState.players[0].score + gameState.players[1].score > 0 
+                            ? (gameState.winner.score / (gameState.players[0].score + gameState.players[1].score) * 100).toFixed(1) 
+                            : '0.0'}%
+                        </p>
+                      </div>
                     </div>
                   </div>
+
+                  {gameState.gameMode === 'pvp' && (
+                    <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 opacity-80">
+                      <p className="text-red-400/50 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">Dominated User</p>
+                      <div className="flex items-center justify-center gap-8">
+                        <p className="text-xl font-black text-white/40 uppercase">
+                          {gameState.players.find(p => p.name !== gameState.winner?.name)?.name}
+                        </p>
+                        <div className="flex gap-4">
+                          <div className="text-center">
+                            <p className="text-[8px] text-white/20 uppercase">Score</p>
+                            <p className="text-lg font-mono font-bold text-white/30">
+                              {gameState.players.find(p => p.name !== gameState.winner?.name)?.score}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
               <div className="flex gap-6">
                 <button 
-                  onClick={() => setShowSetup(true)}
+                  onClick={() => {
+                    setSetupMode(null);
+                    setNames({ p1: '', p2: '' });
+                    setShowSetup(true);
+                  }}
                   className="flex-1 py-5 rounded-3xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all font-bold text-lg"
                 >
                   EXIT
